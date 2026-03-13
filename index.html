@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Takeout Kings</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0e14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Courier New', monospace;
+      color: #cdd6f4;
+      user-select: none;
+    }
+    #title {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #cdd6f4;
+      margin-bottom: 10px;
+    }
+    #subtitle {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: #6c7086;
+      margin-bottom: 16px;
+    }
+    #game-wrap {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      position: relative;
+    }
+    canvas {
+      display: block;
+      border: 2px solid #313244;
+      border-radius: 4px;
+    }
+    #sidebar {
+      width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel {
+      background: #161b22;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .panel-title {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #6c7086;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .team-name {
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    .team-red { color: #e8b840; }
+    .team-blue { color: #20c8a0; }
+    .score-val {
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .end-label {
+      font-size: 10px;
+      color: #6c7086;
+      text-align: center;
+      margin-top: 4px;
+    }
+    #meter-wrap {
+      height: 14px;
+      background: #1e2535;
+      border-radius: 7px;
+      overflow: hidden;
+      margin-top: 4px;
+      position: relative;
+    }
+    #meter-ticks {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      pointer-events: none;
+    }
+    #meter-ticks span {
+      flex: 1;
+      border-right: 1px solid #5a6a7840;
+    }
+    #meter-ticks span:last-child { border-right: none; }
+    #meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #a6e3a1, #f9e2af, #f38ba8);
+      border-radius: 7px;
+      transition: none;
+    }
+    #status {
+      font-size: 11px;
+      color: #cdd6f4;
+      line-height: 1.6;
+    }
+    #controls-help {
+      font-size: 10px;
+      color: #585b70;
+      line-height: 1.8;
+    }
+    .key {
+      background: #313244;
+      border-radius: 3px;
+      padding: 0 4px;
+      color: #cdd6f4;
+    }
+    #stones-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .stone-pip {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid;
+    }
+    .stone-pip.red { border-color: #e8b840; background: #e8b84030; }
+    .stone-pip.blue { border-color: #20c8a0; background: #20c8a030; }
+    .stone-pip.thrown { opacity: 0.2; }
+    #end-pips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .end-pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #313244;
+    }
+    .end-pip.done { background: #6c7086; }
+    .end-pip.current { background: #cba6f7; }
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: #0a0e14ee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+    #overlay.side-panel {
+      position: absolute;
+      inset: auto;
+      right: calc(100% + 20px);
+      top: 0;
+      bottom: 0;
+      width: 200px;
+      background: #161b22;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      padding: 16px;
+      justify-content: center;
+    }
+    #overlay h2 {
+      font-size: 32px;
+      letter-spacing: 6px;
+      margin-bottom: 16px;
+    }
+    #overlay.side-panel h2 {
+      font-size: 18px;
+      letter-spacing: 3px;
+    }
+    #overlay p {
+      color: #6c7086;
+      font-size: 16px;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    #overlay.side-panel p {
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    #overlay button {
+      margin-top: 20px;
+      background: none;
+      border: 1px solid #cdd6f4;
+      color: #cdd6f4;
+      padding: 10px 30px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      letter-spacing: 3px;
+      cursor: pointer;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    #overlay.side-panel button {
+      padding: 8px 16px;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+    #overlay button:hover { background: #313244; }
+  </style>
+</head>
+<body>
+
+<div id="title">Takeout Kings</div>
+<div id="subtitle">curling · two players · one sheet</div>
+
+<div id="game-wrap">
+  <canvas id="c" width="320" height="640"></canvas>
+
+  <div id="sidebar">
+    <div class="panel">
+      <div class="panel-title">Score</div>
+      <div class="score-row">
+        <span class="team-name team-red">&#9632; SUNFLOWERS</span>
+        <span class="score-val team-red" id="score-red">0</span>
+      </div>
+      <div class="score-row">
+        <span class="team-name team-blue">&#9632; SEA TURTLES</span>
+        <span class="score-val team-blue" id="score-blue">0</span>
+      </div>
+      <div class="end-label">
+        End <span id="end-num">1</span> of 4 &nbsp;
+        <span id="end-pips"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Throw Power</div>
+      <div id="meter-wrap"><div id="meter-bar"></div><div id="meter-ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div style="margin-top:8px; font-size:10px; color:#6c7086;" id="power-label">Hold SPACE to charge</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Stones Remaining</div>
+      <div id="stones-left"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Status</div>
+      <div id="status">Press SPACE to begin</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Controls</div>
+      <div id="controls-help">
+        <span style="color:#6c7086">AIM</span><br>
+        <span class="key">←</span> <span class="key">→</span> set angle<br><br>
+        <span style="color:#6c7086">CHARGE</span><br>
+        hold <span class="key">SPACE</span> to charge<br>
+        tap <span class="key">←</span> or <span class="key">→</span> to curl<br>
+        release <span class="key">SPACE</span> to throw<br><br>
+        <span style="color:#6c7086">TRAVEL</span><br>
+        <span class="key">Z</span> sweep
+      </div>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <h2>TAKEOUT KINGS</h2>
+    <p>Sunflowers vs Sea Turtles</p>
+    <p>4 ends · 8 stones each</p>
+    <button id="start-btn">START</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
